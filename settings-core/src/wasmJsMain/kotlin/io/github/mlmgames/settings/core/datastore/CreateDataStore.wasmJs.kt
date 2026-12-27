@@ -15,7 +15,7 @@ private val wasmStores = mutableMapOf<String, DataStore<Preferences>>()
 fun createSettingsDataStore(name: String): DataStore<Preferences> {
     requireSafeDataStoreName(name)
     return wasmStores.getOrPut(name) {
-        createUncachedDataStore(name)
+        buildDataStore(name)
     }
 }
 
@@ -29,11 +29,3 @@ internal actual val dataStoreContext: CoroutineContext =
     CoroutineScope(Dispatchers.Default + SupervisorJob()).coroutineContext
 
 internal actual fun canonicalDataStorePath(path: String): String? = null
-
-private fun createUncachedDataStore(path: String): DataStore<Preferences> {
-    val storage = createPreferencesStorage(path)
-    return DataStore.Builder(
-        storage = storage,
-        context = dataStoreContext
-    ).build()
-}
